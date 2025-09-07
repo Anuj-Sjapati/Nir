@@ -1,0 +1,30 @@
+<section>
+  <div class="page-header">
+    <h1>Explore Courses</h1>
+    <p class="subtext">Hand-picked programs to elevate your future.</p>
+  </div>
+
+  <% if (courses.length === 0) { %>
+    <div class="alert">No courses available yet. Please check back soon.</div>
+  <% } else { %>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">
+      <% courses.forEach(c => { %>
+        <article class="card">
+          <div class="card-media" style="background-image:url('https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?q=60&auto=format&fit=crop&w=1200')"></div>
+          <div class="card-body">
+            <h3 class="card-title"><%= c.name %></h3>
+            <div class="subtext" style="margin:6px 0 10px"><%= c.institution_name %></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+              <span class="badge"><%= c.eligibility %></span>
+              <span class="badge warn">$<%= Number(c.fees).toFixed(2) %></span>
+              <span class="badge success">Deadline: <%= c.deadline ? new Date(c.deadline).toISOString().substring(0,10) : 'TBA' %></span>
+            </div>
+            <button type="button" onclick="location.href='/login'">Apply</button>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+

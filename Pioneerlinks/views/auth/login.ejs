@@ -1,0 +1,38 @@
+<section>
+  <div class="auth-page">
+    <div class="page-header">
+      <h1>Welcome back</h1>
+      <p class="subtext">Sign in to continue your journey.</p>
+    </div>
+    <% if (typeof error === 'string' && error) { %>
+      <div class="alert error"><%= error %></div>
+    <% } %>
+    <div class="auth-grid">
+      <form method="post" action="/login" class="form-card">
+        <h3 style="margin:0 0 4px">Login</h3>
+        <label>Email
+          <input type="email" name="email" placeholder="you@example.com" required />
+        </label>
+        <label>Password
+          <input type="password" name="password" placeholder="••••••••" required />
+        </label>
+        <button type="submit">Sign in</button>
+        <p class="subtext">New here? <a href="/register">Create an account</a></p>
+        <details>
+          <summary>Test accounts</summary>
+          <ul>
+            <li>Admin: admin@pl.com / admin123</li>
+            <li>Consultant: consultant@pl.com / consult123</li>
+            <li>Student: student@pl.com / student123</li>
+          </ul>
+        </details>
+      </form>
+      <aside class="auth-aside">
+        <h2>Plan, apply, succeed</h2>
+        <p>Manage applications, schedule with consultants, and track your progress — all in one place.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+

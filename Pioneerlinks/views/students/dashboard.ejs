@@ -1,0 +1,103 @@
+<section>
+  <div class="page-header">
+    <h1>Student Dashboard</h1>
+    <p class="subtext">Track your applications, schedule, payments, and messages.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Applications</h3></div>
+    <div class="card-body table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Course</th><th>Status</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <% if (apps.length === 0) { %>
+            <tr><td colspan="4">No applications yet.</td></tr>
+          <% } %>
+          <% apps.forEach(a => { %>
+            <tr>
+              <td><%= a.id %></td>
+              <td><%= a.course_name %></td>
+              <td><span class="badge <%= a.status === 'Accepted' ? 'success' : (a.status === 'Rejected' ? 'danger' : 'warn') %>"><%= a.status %></span></td>
+              <td><%= a.notes %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p style="margin-top:12px"><a href="/students/book">Book an appointment</a></p>
+
+  <form method="post" action="/students/applications" class="form-card" style="margin-top:16px">
+    <h3>Create Application</h3>
+    <label>Course ID <input type="number" name="course_id" required /></label>
+    <label>Notes <textarea name="notes"></textarea></label>
+    <button type="submit">Submit</button>
+  </form>
+
+  <div class="card" style="margin-top:18px">
+    <div class="card-header"><h3 class="card-title">Appointments</h3></div>
+    <div class="card-body table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Date</th><th>Time</th><th>Consultant</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <% if (appts.length === 0) { %>
+            <tr><td colspan="5">No appointments.</td></tr>
+          <% } %>
+          <% appts.forEach(p => { %>
+            <tr>
+              <td><%= p.id %></td>
+              <td><%= p.date.toISOString().substring(0,10) %></td>
+              <td><%= p.time %></td>
+              <td><%= p.consultant_name %></td>
+              <td><span class="badge <%= p.status === 'confirmed' ? 'success' : (p.status === 'cancelled' ? 'danger' : 'warn') %>"><%= p.status %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <form method="post" action="/students/payments" class="form-card" style="margin-top:16px">
+    <h3>Create Payment</h3>
+    <label>Amount <input type="number" step="0.01" name="amount" required /></label>
+    <button type="submit">Record</button>
+  </form>
+
+  <div class="card" style="margin-top:18px">
+    <div class="card-header"><h3 class="card-title">Messages</h3></div>
+    <div class="card-body table-wrap">
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Content</th><th>Time</th></tr>
+        </thead>
+        <tbody>
+          <% if (messages.length === 0) { %>
+            <tr><td colspan="4">No messages.</td></tr>
+          <% } %>
+          <% messages.forEach(m => { %>
+            <tr>
+              <td><%= m.sender_name %></td>
+              <td><%= m.receiver_name %></td>
+              <td><%= m.content %></td>
+              <td><%= new Date(m.timestamp).toLocaleString() %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <form method="post" action="/students/messages" class="form-card" style="margin-top:16px">
+    <h3>Send Message</h3>
+    <label>Receiver User ID <input type="number" name="receiver_id" required /></label>
+    <label>Content <input type="text" name="content" required /></label>
+    <button type="submit">Send</button>
+  </form>
+</section>
+
+

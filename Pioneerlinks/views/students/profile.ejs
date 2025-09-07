@@ -1,0 +1,59 @@
+<section>
+  <div class="page-header">
+    <h1>My Profile</h1>
+    <p class="subtext">Keep your information up to date for better matches.</p>
+  </div>
+  <div class="card" style="overflow:hidden">
+    <div class="card-media" style="background-image:url('https://images.unsplash.com/photo-1460518451285-97b6aa326961?q=60&auto=format&fit=crop&w=1400')"></div>
+    <div class="card-body">
+      <form method="post" action="/students/profile" class="form-card" style="max-width:100%">
+        <label>Academic History
+          <textarea name="academic_history"><%= (student && student.academic_history) || '' %></textarea>
+        </label>
+        <label>Qualifications
+          <textarea name="qualifications"><%= (student && student.qualifications) || '' %></textarea>
+        </label>
+        <label>Contact Info
+          <textarea name="contact_info"><%= (student && student.contact_info) || '' %></textarea>
+        </label>
+        <button type="submit">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="page-header" style="margin-top:24px">
+    <h2>Documents</h2>
+  </div>
+  <form method="post" action="/students/documents" enctype="multipart/form-data" class="form-card">
+    <label>Type
+      <input type="text" name="type" placeholder="e.g., Transcript" />
+    </label>
+    <label>Document
+      <input type="file" name="document" required />
+    </label>
+    <button type="submit">Upload</button>
+  </form>
+
+  <div class="table-wrap" style="margin-top:12px">
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Type</th><th>File</th><th>Uploaded</th></tr>
+      </thead>
+      <tbody>
+        <% if (documents.length === 0) { %>
+          <tr><td colspan="4">No documents uploaded.</td></tr>
+        <% } %>
+        <% documents.forEach(d => { %>
+          <tr>
+            <td><%= d.id %></td>
+            <td><%= d.type %></td>
+            <td><a href="/uploads/<%= d.filename %>" target="_blank"><%= d.filename %></a></td>
+            <td><%= new Date(d.uploaded_at).toLocaleString() %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+

@@ -1,0 +1,19 @@
+<section>
+  <div class="page-header">
+    <h1>Book Appointment</h1>
+    <p class="subtext">Pick a consultant, date, and time that suits you.</p>
+  </div>
+  <div class="card" style="overflow:hidden">
+    <div class="card-media" style="background-image:url('https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=60&auto=format&fit=crop&w=1400')"></div>
+    <div class="card-body">
+      <form method="post" action="/appointments" class="form-card" style="max-width:100%">
+        <label>Consultant ID <input type="number" name="consultant_id" required /></label>
+        <label>Date <input type="date" name="date" required /></label>
+        <label>Time <input type="time" name="time" required /></label>
+        <button type="submit">Book</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+

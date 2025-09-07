@@ -1,0 +1,25 @@
+<section>
+  <div class="page-header">
+    <h1>My Profile</h1>
+    <p class="subtext">Let students know your strengths and availability.</p>
+  </div>
+  <div class="card" style="overflow:hidden">
+    <div class="card-media" style="background-image:url('https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=60&auto=format&fit=crop&w=1400')"></div>
+    <div class="card-body">
+      <form method="post" action="/consultants/profile" class="form-card" style="max-width:100%">
+        <label>Expertise
+          <textarea name="expertise"><%= (consultant && consultant.expertise) || '' %></textarea>
+        </label>
+        <label>Availability
+          <textarea name="availability"><%= (consultant && consultant.availability) || '' %></textarea>
+        </label>
+        <label>Bio
+          <textarea name="bio"><%= (consultant && consultant.bio) || '' %></textarea>
+        </label>
+        <button type="submit">Save</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+

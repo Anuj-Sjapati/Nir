@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title><%= title || 'Pioneerlinks' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public/css/styles.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="/">Pioneerlinks</a>
+    <ul>
+      <li><a href="/courses">Courses</a></li>
+      <% if (!currentUser) { %>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/register">Register</a></li>
+      <% } else { %>
+        <li><span>Hi, <%= currentUser.name %> (<%= currentUser.role %>)</span></li>
+        <li>
+          <form method="post" action="/logout">
+            <button class="linklike" type="submit">Logout</button>
+          </form>
+        </li>
+      <% } %>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <%- body %>
+  </main>
+
+  <footer class="footer container">
+    Pioneerlinks — Empowering education journeys worldwide. © <%= new Date().getFullYear() %> Pioneerlinks
+  </footer>
+
+  <script src="/public/js/app.js"></script>
+</body>
+</html>
+
+

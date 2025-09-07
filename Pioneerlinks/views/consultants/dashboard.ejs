@@ -1,0 +1,97 @@
+<section>
+  <div class="page-header">
+    <h1>Consultant Dashboard</h1>
+    <p class="subtext">View your schedule, students, and conversations.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Appointments</h3></div>
+    <div class="card-body table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Date</th><th>Time</th><th>Student</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <% if (appts.length === 0) { %>
+            <tr><td colspan="6">No appointments.</td></tr>
+          <% } %>
+          <% appts.forEach(a => { %>
+            <tr>
+              <td><%= a.id %></td>
+              <td><%= a.date.toISOString().substring(0,10) %></td>
+              <td><%= a.time %></td>
+              <td><%= a.student_name %></td>
+              <td><span class="badge <%= a.status === 'confirmed' ? 'success' : (a.status === 'cancelled' ? 'danger' : 'warn') %>"><%= a.status %></span></td>
+              <td>
+                <form method="post" action="/consultants/appointments/<%= a.id %>/status" style="display:inline-flex; gap:6px">
+                  <select name="status">
+                    <option value="confirmed">Confirm</option>
+                    <option value="cancelled">Cancel</option>
+                    <option value="rescheduled">Reschedule</option>
+                  </select>
+                  <button type="submit">Update</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="card-header"><h3 class="card-title">Assigned Students</h3></div>
+    <div class="card-body table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Academic History</th></tr>
+        </thead>
+        <tbody>
+          <% if (assigned.length === 0) { %>
+            <tr><td colspan="3">No students assigned.</td></tr>
+          <% } %>
+          <% assigned.forEach(s => { %>
+            <tr>
+              <td><%= s.id %></td>
+              <td><%= s.student_name %></td>
+              <td><%= s.academic_history %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="card-header"><h3 class="card-title">Messages</h3></div>
+    <div class="card-body table-wrap">
+      <table>
+        <thead>
+          <tr><th>From</th><th>To</th><th>Content</th><th>Time</th></tr>
+        </thead>
+        <tbody>
+          <% if (messages.length === 0) { %>
+            <tr><td colspan="4">No messages.</td></tr>
+          <% } %>
+          <% messages.forEach(m => { %>
+            <tr>
+              <td><%= m.sender_name %></td>
+              <td><%= m.receiver_name %></td>
+              <td><%= m.content %></td>
+              <td><%= new Date(m.timestamp).toLocaleString() %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <form method="post" action="/consultants/messages" class="form-card" style="margin-top:16px">
+    <h3>Send Message</h3>
+    <label>Receiver User ID <input type="number" name="receiver_id" required /></label>
+    <label>Content <input type="text" name="content" required /></label>
+    <button type="submit">Send</button>
+  </form>
+</section>
+
+
