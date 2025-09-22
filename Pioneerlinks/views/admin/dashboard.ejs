@@ -72,13 +72,14 @@
     <div class="card-body table-wrap">
       <table>
         <thead>
-          <tr><th>ID</th><th>Student</th><th>Amount</th><th>Status</th><th>Update</th></tr>
+          <tr><th>ID</th><th>Student</th><th>Course</th><th>Amount</th><th>Status</th><th>Update</th></tr>
         </thead>
         <tbody>
           <% payments.forEach(p => { %>
             <tr>
               <td><%= p.id %></td>
               <td><%= p.student_name %></td>
+              <td><%= p.course_name || '-' %></td>
               <td>$<%= Number(p.amount).toFixed(2) %></td>
               <td><span class="badge <%= p.status === 'Paid' ? 'success' : 'warn' %>"><%= p.status %></span></td>
               <td>

@@ -6,47 +6,39 @@
 // - logout destroys session
 
 const bcrypt = require('bcrypt');
-const db = require('../config/db');
+const userRepo = require('../repositories/userRepository');
+const studentRepo = require('../repositories/studentRepository');
+const consultantRepo = require('../repositories/consultantRepository');
 
 const authController = {
   showLogin: (req, res) => {
     if (req.session.user) return res.redirect('/');
-    res.render('auth/login', { title: 'Login', error: null });
+    res.render('auth/login', { title: 'Login', error: null, active: 'login' });
   },
 
   showRegister: (req, res) => {
     if (req.session.user) return res.redirect('/');
-    res.render('auth/register', { title: 'Register', error: null });
+    res.render('auth/register', { title: 'Register', error: null, active: 'register' });
   },
 
   register: async (req, res) => {
     const { name, email, password, role } = req.body;
     try {
-      const existing = await db.query('SELECT id FROM users WHERE email=$1', [email]);
-      if (existing.rows.length) {
+      // Only allow signup as student or consultant
+      if (!['student', 'consultant'].includes(role)) {
+        return res.status(400).render('auth/register', { title: 'Register', error: 'Invalid role selection' });
+      }
+      const existing = await userRepo.getByEmail(email);
+      if (existing) {
         return res.status(400).render('auth/register', { title: 'Register', error: 'Email already in use' });
       }
       const passwordHash = await bcrypt.hash(password, 10);
-      const userResult = await db.query(
-        'INSERT INTO users (name, email, password, role) VALUES ($1,$2,$3,$4) RETURNING id, name, email, role',
-        [name, email, passwordHash, role]
-      );
-      const user = userResult.rows[0];
+      const user = await userRepo.createUser({ name, email, passwordHash, role });
 
       if (role === 'student') {
-        await db.query('INSERT INTO students (user_id, academic_history, qualifications, contact_info) VALUES ($1,$2,$3,$4)', [
-          user.id,
-          '',
-          '',
-          ''
-        ]);
+        await studentRepo.createProfile(user.id);
       } else if (role === 'consultant') {
-        await db.query('INSERT INTO consultants (user_id, expertise, availability, bio) VALUES ($1,$2,$3,$4)', [
-          user.id,
-          '',
-          '',
-          ''
-        ]);
+        await consultantRepo.createProfile(user.id);
       }
 
       req.session.user = user;
@@ -60,11 +52,10 @@ const authController = {
   login: async (req, res) => {
     const { email, password } = req.body;
     try {
-      const result = await db.query('SELECT id, name, email, password, role FROM users WHERE email=$1', [email]);
-      if (!result.rows.length) {
+      const user = await userRepo.getByEmailAuth(email);
+      if (!user) {
         return res.status(400).render('auth/login', { title: 'Login', error: 'Invalid credentials' });
       }
-      const user = result.rows[0];
       const match = await bcrypt.compare(password, user.password);
       if (!match) {
         return res.status(400).render('auth/login', { title: 'Login', error: 'Invalid credentials' });

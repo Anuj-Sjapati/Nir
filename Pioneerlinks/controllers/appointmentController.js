@@ -1,9 +1,10 @@
 // Appointments: students create appointments with consultants
 const db = require('../config/db');
+const studentRepo = require('../repositories/studentRepository');
+const appointmentRepo = require('../repositories/appointmentRepository');
 
 async function getStudentByUserId(userId) {
-  const res = await db.query('SELECT * FROM students WHERE user_id=$1', [userId]);
-  return res.rows[0];
+  return await studentRepo.getByUserId(userId);
 }
 
 const appointmentController = {
@@ -11,10 +12,7 @@ const appointmentController = {
     const { consultant_id, date, time } = req.body;
     try {
       const student = await getStudentByUserId(req.session.user.id);
-      await db.query(
-        'INSERT INTO appointments (student_id, consultant_id, date, time, status) VALUES ($1,$2,$3,$4,$5)',
-        [student.id, consultant_id, date, time, 'pending']
-      );
+      await appointmentRepo.create(student.id, consultant_id, date, time);
       res.redirect('/students/dashboard');
     } catch (err) {
       console.error('Create appointment error', err);

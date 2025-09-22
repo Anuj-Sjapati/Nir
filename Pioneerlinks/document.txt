@@ -1,0 +1,135 @@
+Pioneerlinks – Program Flow Overview
+
+1) Roles, Auth, and Access Control
+- Roles: admin, consultant, student
+- Registration: Only student or consultant can self-register. Creates a matching profile row (students/consultants). Session is created on success.
+- Login: Email/password (bcrypt). On success, user stored in session and redirected by role.
+- Logout: Destroys session.
+- Middleware:
+  - ensureAuthenticated: requires session user
+  - permitRoles(...roles): restricts route by role
+  - ensureTestAdmin: only allows admin access to the configured test admin (TEST_ADMIN_EMAIL; defaults to admin@pl.com)
+
+2) Navigation & UX
+- Global navbar (views/layout.ejs) adapts to the logged-in role and highlights the current section via an "active" variable provided by controllers.
+- Mobile menu toggle; responsive, modern styling in public/css/styles.css.
+- Home route redirects to the appropriate dashboard by role.
+
+3) Database Schema (migrations)
+- users(id, name, email, password, role, created_at)
+- students(id, user_id, academic_history, qualifications, contact_info)
+- consultants(id, user_id, expertise, availability, bio)
+- institutions(id, name, location, contact_info)
+- courses(id, institution_id, name, eligibility, fees, deadline)
+- appointments(id, student_id, consultant_id, date, time, status)
+- applications(id, student_id, course_id, status, notes)
+- payments(id, student_id, application_id, amount, status, created_at)
+- messages(id, sender_id, receiver_id, content, timestamp)
+- documents(id, student_id, type, filename, uploaded_at)
+
+Migrations:
+- 001_create_tables.sql: Base schema
+- 002_alter_payments_add_application_id.sql: Adds payments.application_id and helpful indexes
+
+Notes:
+- fees is stored on courses; payments are tied to applications so per-course balances can be computed.
+- payments.status is set to Unpaid on creation; admin marks Paid to finalize.
+
+4) Seed Data (seeders/runSeeders.js)
+- Creates a sample admin (admin@pl.com), a consultant, a student, one institution, and one course.
+
+5) Routes (app.js mounts)
+- / (authRoutes):
+  - GET /login → authController.showLogin
+  - POST /login → authController.login
+  - GET /register → authController.showRegister (only student/consultant allowed)
+  - POST /register → authController.register
+  - POST /logout → authController.logout
+
+- /students (studentRoutes; ensureAuthenticated, permitRoles('student')):
+  - GET /dashboard → studentController.dashboard
+  - GET /book → studentController.bookAppointment
+  - GET /profile → studentController.showProfile
+  - POST /profile → studentController.updateProfile
+  - POST /documents → studentController.uploadDocument
+  - POST /applications → studentController.createApplication (status 'Submitted')
+  - POST /payments → studentController.createPayment (per-application, validated)
+  - POST /messages → studentController.sendMessage
+
+- /consultants (consultantRoutes; ensureAuthenticated, permitRoles('consultant')):
+  - GET /dashboard → consultantController.dashboard
+  - GET /profile → consultantController.showProfile
+  - POST /profile → consultantController.updateProfile
+  - POST /appointments/:id/status → consultantController.updateAppointmentStatus
+  - POST /messages → consultantController.sendMessage
+
+- /admin (adminRoutes; ensureAuthenticated, permitRoles('admin'), ensureTestAdmin):
+  - GET /dashboard → adminController.dashboard
+  - POST /users/:id/role → adminController.updateUserRole (strict: cannot promote/demote admins except the test admin)
+  - POST /applications/:id/status → adminController.updateApplicationStatus
+  - POST /payments/:id/status → adminController.updatePaymentStatus (sets Paid/Unpaid)
+
+- /courses (courseRoutes):
+  - GET / → courseController.index (lists courses)
+
+- /appointments (appointmentRoutes; ensureAuthenticated):
+  - POST / → appointmentController.create (students create new appointments)
+
+- /payments (paymentRoutes; ensureAuthenticated, permitRoles('student')):
+  - POST / → paymentController.create (same validations as studentController)
+
+6) Controllers – Key Logic
+- authController:
+  - showLogin / showRegister: render views and set nav "active" markers
+  - register: enforces role ∈ {student, consultant}, creates user + profile, logs in
+  - login: bcrypt compare, stores session user
+- adminController:
+  - dashboard: overview of users, applications, payments (joined with courses)
+  - updateUserRole: only test admin can change roles; cannot promote anyone else to admin or demote non-test-admin admins
+  - updateApplicationStatus: changes application.status (Draft/Submitted/Accepted/Rejected)
+  - updatePaymentStatus: sets payments.status (Paid/Unpaid)
+- studentController:
+  - dashboard: shows applications with computed fees/paid/remaining per application; lists payments and appointments; messages summary
+  - createApplication: links student to course, status 'Submitted'
+  - createPayment: validates ownership, requires application not Draft, caps amount to remaining (cannot exceed fees); inserts payment as Unpaid
+  - Remaining is calculated as course.fees − SUM(Paid payment amounts)
+  - Admin marks a payment Paid to count it toward balances
+- paymentController:
+  - create: same validations as studentController.createPayment for /payments route
+- consultantController:
+  - dashboard: shows appointments and messages
+  - updateAppointmentStatus: confirms/cancels/reschedules own appointments
+- appointmentController:
+  - create: students create appointments with consultants
+- courseController:
+  - index: list of courses with institution
+
+7) Views – Highlights
+- views/layout.ejs: Role-aware navbar, mobile toggle, active link highlighting; includes styles and app.js
+- views/students/dashboard.ejs: Application table shows Fees/Paid/Remaining; inline payment form per application with max capped to remaining; payments list
+- views/admin/dashboard.ejs: Users management, applications status updates, payments table shows related course
+- views/auth/*: Polished login/register screens
+
+8) Payment Rules – Summary
+- Students can pay only for their own applications
+- Application must not be Draft
+- Payment amount must be > 0 and ≤ remaining (course fees − Paid payments)
+- New payments are inserted with status Unpaid; admin sets Paid to finalize
+
+9) Configuration & Environment
+- DB: PG* env vars or DATABASE_URL (config/db.js)
+- SESSION_SECRET for express-session
+- TEST_ADMIN_EMAIL to define the only allowed admin (default: admin@pl.com)
+
+10) Running & Maintenance
+- Install deps: npm install
+- Migrations: node migrations/runMigrations.js
+- Seed (optional): node seeders/runSeeders.js
+- Start: node app.js (visit http://localhost:3000)
+
+11) High-Level User Journeys
+- Student: Register → Dashboard → Browse Courses → Create Application (Submitted) → Make partial payments (Unpaid records) → Admin marks payments Paid → Remaining decreases until fully paid
+- Consultant: Login → Dashboard → Review appointments/messages → Update appointment statuses
+- Admin (test admin only): Login → Dashboard → Manage roles (with strict rules), update application statuses, set payments Paid/Unpaid
+
+

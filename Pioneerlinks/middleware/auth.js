@@ -16,6 +16,19 @@ function permitRoles(...allowedRoles) {
   };
 }
 
-module.exports = { ensureAuthenticated, permitRoles };
+function ensureTestAdmin(req, res, next) {
+  const testAdminEmail = process.env.TEST_ADMIN_EMAIL || 'admin@pl.com';
+  if (
+    req.session &&
+    req.session.user &&
+    req.session.user.role === 'admin' &&
+    req.session.user.email === testAdminEmail
+  ) {
+    return next();
+  }
+  return res.status(403).render('errors/403', { title: 'Forbidden' });
+}
+
+module.exports = { ensureAuthenticated, permitRoles, ensureTestAdmin };
 
 

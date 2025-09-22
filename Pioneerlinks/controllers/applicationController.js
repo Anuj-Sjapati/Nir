@@ -1,9 +1,10 @@
 // Applications: allows creating applications; admin updates status via admin routes
 const db = require('../config/db');
+const studentRepo = require('../repositories/studentRepository');
+const applicationRepo = require('../repositories/applicationRepository');
 
 async function getStudentByUserId(userId) {
-  const res = await db.query('SELECT * FROM students WHERE user_id=$1', [userId]);
-  return res.rows[0];
+  return await studentRepo.getByUserId(userId);
 }
 
 const applicationController = {
@@ -11,12 +12,7 @@ const applicationController = {
     const { course_id, notes } = req.body;
     try {
       const student = await getStudentByUserId(req.session.user.id);
-      await db.query('INSERT INTO applications (student_id, course_id, status, notes) VALUES ($1,$2,$3,$4)', [
-        student.id,
-        course_id,
-        'Submitted',
-        notes || ''
-      ]);
+      await applicationRepo.create(student.id, course_id, 'Submitted', notes || '');
       res.redirect('/students/dashboard');
     } catch (err) {
       console.error('Application create error', err);

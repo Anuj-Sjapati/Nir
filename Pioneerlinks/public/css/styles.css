@@ -16,11 +16,15 @@ main.container{flex:1 0 auto}
 /* Navbar */
 .navbar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:linear-gradient(180deg,rgba(11,18,32,.95),rgba(11,18,32,.85));backdrop-filter:saturate(140%) blur(6px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .navbar .brand{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.3px;background:linear-gradient(90deg,#fff,#93c5fd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.navbar ul{list-style:none;display:flex;gap:14px;margin:0;padding:0}
+.navbar .nav-toggle{display:none;background:none;border:1px solid var(--border);color:#c7d2fe;padding:8px 10px;border-radius:8px}
+.navbar .nav-links{list-style:none;display:flex;gap:14px;margin:0;padding:0}
 .navbar a{color:#c7d2fe;text-decoration:none;padding:6px 8px;border-radius:6px}
 .navbar a:hover{background:rgba(99,102,241,.08)}
+.navbar a.active{background:rgba(99,102,241,.18);color:#e0e7ff}
 .navbar .linklike{background:none;border:1px solid transparent;color:#c7d2fe;cursor:pointer;padding:6px 10px;border-radius:6px}
 .navbar .linklike:hover{background:rgba(99,102,241,.08)}
+.navbar .user-chip{display:inline-block;padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:var(--bg2);color:var(--text-dim)}
+.navbar .nav-divider{width:1px;height:24px;background:var(--border);margin:0 6px}
 
 /* Cards */
 .card{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
@@ -78,7 +82,15 @@ tbody tr:hover{background:rgba(148,163,184,.06)}
 .footer{margin:16px 0 16px;color:var(--muted);font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Responsive */
-@media (max-width:900px){.auth-grid{grid-template-columns:1fr}.auth-aside{min-height:180px}}
+@media (max-width:900px){
+  .auth-grid{grid-template-columns:1fr}
+  .auth-aside{min-height:180px}
+  .navbar .nav-toggle{display:inline-block}
+  .navbar .nav-links{position:fixed;inset:56px 0 auto 0;flex-direction:column;gap:0;background:rgba(11,18,32,.96);border-bottom:1px solid var(--border);transform:translateY(-20px);opacity:0;pointer-events:none;transition:.2s ease;padding:8px}
+  .navbar .nav-links li{border-top:1px solid var(--border)}
+  .navbar .nav-links li:first-child{border-top:none}
+  body.nav-open .navbar .nav-links{transform:none;opacity:1;pointer-events:auto}
+}
 @media (max-height:720px){.auth-aside{min-height:160px}.auth-page{min-height:calc(100vh - 120px)}}
 
 

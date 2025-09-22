@@ -13,13 +13,26 @@
 <body>
   <nav class="navbar">
     <a class="brand" href="/">Pioneerlinks</a>
-    <ul>
-      <li><a href="/courses">Courses</a></li>
+    <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.body.classList.toggle('nav-open')">☰</button>
+    <ul class="nav-links">
+      <li><a href="/courses" class="<%= (typeof active === 'string' && active==='courses') ? 'active' : '' %>">Courses</a></li>
       <% if (!currentUser) { %>
-        <li><a href="/login">Login</a></li>
-        <li><a href="/register">Register</a></li>
+        <li><a href="/login" class="<%= active==='login' ? 'active' : '' %>">Login</a></li>
+        <li><a href="/register" class="<%= active==='register' ? 'active' : '' %>">Register</a></li>
       <% } else { %>
-        <li><span>Hi, <%= currentUser.name %> (<%= currentUser.role %>)</span></li>
+        <% if (currentUser.role === 'student') { %>
+          <li><a href="/students/dashboard" class="<%= active==='student-dashboard' ? 'active' : '' %>">My Dashboard</a></li>
+          <li><a href="/students/profile" class="<%= active==='student-profile' ? 'active' : '' %>">My Profile</a></li>
+        <% } %>
+        <% if (currentUser.role === 'consultant') { %>
+          <li><a href="/consultants/dashboard" class="<%= active==='consultant-dashboard' ? 'active' : '' %>">Consultant</a></li>
+          <li><a href="/consultants/profile" class="<%= active==='consultant-profile' ? 'active' : '' %>">Profile</a></li>
+        <% } %>
+        <% if (currentUser.role === 'admin') { %>
+          <li><a href="/admin/dashboard" class="<%= active==='admin-dashboard' ? 'active' : '' %>">Admin</a></li>
+        <% } %>
+        <li class="nav-divider"></li>
+        <li><span class="user-chip">Hi, <%= currentUser.name %> <small>(<%= currentUser.role %>)</small></span></li>
         <li>
           <form method="post" action="/logout">
             <button class="linklike" type="submit">Logout</button>

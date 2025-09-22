@@ -1,16 +1,12 @@
 // Messages: simple sender->receiver text message
-const db = require('../config/db');
+const messageRepo = require('../repositories/messageRepository');
 
 const messageController = {
   send: async (req, res) => {
     try {
       const { receiver_id, content } = req.body;
       const senderId = req.session.user.id;
-      await db.query('INSERT INTO messages (sender_id, receiver_id, content) VALUES ($1,$2,$3)', [
-        senderId,
-        receiver_id,
-        content
-      ]);
+      await messageRepo.insert(senderId, receiver_id, content);
       // Redirect based on role
       const role = req.session.user.role;
       if (role === 'consultant') return res.redirect('/consultants/dashboard');

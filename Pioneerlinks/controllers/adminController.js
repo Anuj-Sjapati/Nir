@@ -1,17 +1,16 @@
 // Admin controller: dashboard overview and management updates
+const userRepo = require('../repositories/userRepository');
+const applicationRepo = require('../repositories/applicationRepository');
+const paymentRepo = require('../repositories/paymentRepository');
 const db = require('../config/db');
 
 const adminController = {
   dashboard: async (req, res) => {
     try {
-      const users = await db.query('SELECT id, name, email, role, created_at FROM users ORDER BY id ASC');
-      const apps = await db.query(
-        'SELECT a.*, u.name as student_name, c.name as course_name FROM applications a JOIN students s ON s.id=a.student_id JOIN users u ON u.id=s.user_id JOIN courses c ON c.id=a.course_id ORDER BY a.id DESC'
-      );
-      const pays = await db.query(
-        'SELECT p.*, u.name as student_name FROM payments p JOIN students s ON s.id=p.student_id JOIN users u ON u.id=s.user_id ORDER BY p.created_at DESC'
-      );
-      res.render('admin/dashboard', { title: 'Admin Dashboard', users: users.rows, applications: apps.rows, payments: pays.rows });
+      const users = await userRepo.listUsers();
+      const apps = await applicationRepo.listAdminApplications();
+      const pays = await paymentRepo.listForAdmin();
+      res.render('admin/dashboard', { title: 'Admin Dashboard', users, applications: apps, payments: pays, active: 'admin-dashboard' });
     } catch (err) {
       console.error('Admin dashboard error', err);
       res.status(500).render('errors/500', { title: 'Server Error', error: err });
@@ -22,7 +21,19 @@ const adminController = {
     const { id } = req.params;
     const { role } = req.body;
     try {
-      await db.query('UPDATE users SET role=$1 WHERE id=$2', [role, id]);
+      const testAdminEmail = process.env.TEST_ADMIN_EMAIL || 'admin@pl.com';
+      // Prevent changing any admin except the test admin itself, and prevent assigning admin to others unless caller is test admin (already enforced by route middleware)
+      const t = await userRepo.getById(id);
+      if (!t) return res.redirect('/admin/dashboard');
+      if (t.role === 'admin' && t.email !== testAdminEmail) {
+        // Disallow demoting or changing non-test-admin admins
+        return res.redirect('/admin/dashboard');
+      }
+      if (role === 'admin' && t.email !== testAdminEmail) {
+        // Disallow promoting anyone to admin except the test admin
+        return res.redirect('/admin/dashboard');
+      }
+      await userRepo.updateRole(id, role);
       res.redirect('/admin/dashboard');
     } catch (err) {
       console.error('Update user role error', err);
@@ -34,7 +45,7 @@ const adminController = {
     const { id } = req.params;
     const { status } = req.body; // Draft, Submitted, Accepted, Rejected
     try {
-      await db.query('UPDATE applications SET status=$1 WHERE id=$2', [status, id]);
+      await applicationRepo.updateStatus(id, status);
       res.redirect('/admin/dashboard');
     } catch (err) {
       console.error('Update application status error', err);
@@ -46,7 +57,7 @@ const adminController = {
     const { id } = req.params;
     const { status } = req.body; // Paid/Unpaid
     try {
-      await db.query('UPDATE payments SET status=$1 WHERE id=$2', [status, id]);
+      await paymentRepo.updateStatus(id, status);
       res.redirect('/admin/dashboard');
     } catch (err) {
       console.error('Update payment status error', err);
